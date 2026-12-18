@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>点亮小岛 · 星光接线</title>
+<style>
+  body { margin:0; background:#0b1b43; overflow:hidden; }
+  canvas {display:block; width:100vw; height:100vh; height:100dvh; touch-action:none; cursor:pointer; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); box-sizing:border-box}
+  output {position:fixed;left:-9999px}
+</style>
+<canvas aria-label="点亮小岛。点击方格转动线路，连接所有小屋。可用方向键选择，回车操作。"></canvas>
+<output aria-live="polite"></output>
+<script src="minigame/puzzle.js"></script>
+<script src="minigame/art.js"></script>
+<script src="minigame/card.js"></script>
+<script src="minigame/voyage.js"></script>
+<script src="minigame/session.js"></script>
+<script src="minigame/ui.js"></script>
+<script>
+const canvas=document.querySelector('canvas')
+const storageKey='light-islands-v1'
+const sounds={}
+const controls=play({
+  canvas,
+  size(){
+    const style=getComputedStyle(canvas)
+    return {width:canvas.clientWidth,height:canvas.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom),dpr:devicePixelRatio,top:0,bottom:0}
+  },
+  frame:f=>requestAnimationFrame(f),
+  reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
+  askCode:()=>Promise.resolve(window.prompt('请输入好友发来的挑战码')),
+  saveCard(offer){
+    const card=drawCard(document.createElement('canvas'),islandArt,puzzle.random,offer)
+    const link=document.createElement('a')
+    link.href=card.toDataURL()
+    link.download='点亮小岛-'+offer.code+'.png'
+    link.click()
+  },
+  copy:async code=>{
+    try {await navigator.clipboard.writeText(code);return true}
+    catch {window.prompt('请手动复制挑战码',code);return false}
+  },
+  vibrate(){},
+  sound(name){
+    const audio=sounds[name] || (sounds[name]=new Audio('minigame/'+name+'.wav'))
+    audio.currentTime=0
+    audio.play().catch(()=>{})
+  },
+  read(){try{return JSON.parse(localStorage.getItem(storageKey))}catch{return null}},
+  write(data){try{localStorage.setItem(storageKey,JSON.stringify(data));return true}catch{return false}}
+},puzzle,islandArt,newSession)
+canvas.addEventListener('pointerdown',e=>{if(e.isPrimary && e.button===0) controls.tap(e.clientX,e.clientY-parseFloat(getComputedStyle(canvas).paddingTop))})
+window.addEventListener('resize',controls.resize)
+window.addEventListener('keydown',e=>{
+  if(!['Enter',' ','Tab','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) return
+  e.preventDefault()
+  document.querySelector('output').textContent=controls.key(e.key==='Tab'&&e.shiftKey?'ShiftTab':e.key)||''
+})
+</script>
+</html>

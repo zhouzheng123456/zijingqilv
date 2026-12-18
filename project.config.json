@@ -1,0 +1,9 @@
+{
+  "description": "点亮小岛 · 星光接线游戏",
+  "projectname": "light-islands",
+  "compileType": "game",
+  "miniprogramRoot": "minigame/",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "appid": "wx1e5b9aeab8ef9ad4",
+  "setting": { "es6": true, "minified": true, "urlCheck": true }
+}
